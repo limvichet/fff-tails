@@ -131,15 +131,24 @@ const paginated = computed(() => schedules.value)
 // =====================
 let debounceTimeout: ReturnType<typeof setTimeout> | null = null
 
-watch(searchInput, (val) => {
-  if (debounceTimeout) clearTimeout(debounceTimeout)
+// watch(searchInput, (val) => {
+//   if (debounceTimeout) clearTimeout(debounceTimeout)
 
-  debounceTimeout = setTimeout(() => {
-    searchQuery.value = val
-    page.value = 1
-    fetchPayments()
-  }, 400)
-})
+//   debounceTimeout = setTimeout(() => {
+//     searchQuery.value = val
+//     page.value = 1
+//     fetchPayments()
+//   }, 400)
+// })
+
+// =====================
+// Search on Enter
+// =====================
+const handleSearch = () => {
+  searchQuery.value = searchInput.value
+  page.value = 1
+  fetchPayments()
+}
 
 watch(paymentStatus, () => {
   page.value = 1
@@ -279,6 +288,7 @@ const getPaymentStatus = (p: Schedule) => {
           <!-- Search Input -->
           <input
             v-model="searchInput"
+            @keyup.enter="handleSearch"
             type="text"
             placeholder="Search records..."
             class="input !pl-9 text-sm"
