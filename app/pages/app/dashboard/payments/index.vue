@@ -185,50 +185,38 @@ const showPayment = (id: number) => {
 // =====================
 // Loan status helper
 // =====================
-const getPaymentStatus = (p: Schedule) => {
-  const loantype_id = Number(p.loan_id) // or p.loanrecord.loantype_id if nested
-  const loan_totalcash = Number(p.loan_totalcash)
-  const latest_schedule_paid_date = Number(p.latest_schedule_paid_date)
-  const latest_schedule_outstanding = Number(p.latest_schedule_outstanding)
-  const schedule_principle_payment_tt = Number(p.schedule_principle_payment_tt)
-  const schedule_principle_tt = Number(p.schedule_principle_tt)
-  const schedule_totalpay_tt = Number(p.schedule_totalpay_tt)
-  const schedule_totalcashin_tt = Number(p.schedule_totalcashin_tt)
-  const schedule_lessmoney_tt = Number(p.schedule_lessmoney_tt)
+const getPaymentStatus = (p: Schedule): number | null => {
+  const TOLERANCE = 0.1
+  const isApproxEqual = (a: number, b: number) => Math.abs(a - b) <= TOLERANCE
+
+  const loan_totalcash = Number(p.loan_totalcash) || 0
+  const schedule_principle_payment_tt = Number(p.schedule_principle_payment_tt) || 0
+  const schedule_principle_tt = Number(p.schedule_principle_tt) || 0
+  const schedule_totalpay_tt = Number(p.schedule_totalpay_tt) || 0
+  const schedule_totalcashin_tt = Number(p.schedule_totalcashin_tt) || 0
+  const schedule_lessmoney_tt = Number(p.schedule_lessmoney_tt) || 0
 
   const cash_less_tt =
     schedule_totalcashin_tt +
     (schedule_lessmoney_tt < 0 ? Math.abs(schedule_lessmoney_tt) : 0)
 
-  let status: number | null = null
-
   if (schedule_principle_payment_tt > 0) {
-    if (loantype_id === 14 || loantype_id === 36) {
-      if (
-        schedule_principle_tt === schedule_principle_payment_tt &&
-        schedule_totalpay_tt === schedule_totalcashin_tt
-      ) {
-        status = 0
-      } else {
-        status = 1
-      }
-    } else {
-      if (
-        (loan_totalcash === schedule_principle_payment_tt &&
-          schedule_totalcashin_tt >= schedule_totalpay_tt) ||
-        (schedule_principle_tt === schedule_principle_payment_tt &&
-          (cash_less_tt - schedule_totalpay_tt) / schedule_totalpay_tt < 0.00001)
-      ) {
-        status = 0
-      } else {
-        status = 1
-      }
-    }
-  } else if (schedule_principle_payment_tt === 0) {
-    status = 1
+    const isTotalCashPaid =
+      isApproxEqual(loan_totalcash, schedule_principle_payment_tt) &&
+      schedule_totalcashin_tt + TOLERANCE >= schedule_totalpay_tt
+
+    const isSchedulePaid =
+      isApproxEqual(schedule_principle_tt, schedule_principle_payment_tt) &&
+      isApproxEqual(cash_less_tt, schedule_totalpay_tt)
+
+    return isTotalCashPaid || isSchedulePaid ? 0 : 1
   }
 
-  return status
+  if (schedule_principle_payment_tt === 0) {
+    return 1
+  }
+
+  return null
 }
 
 
