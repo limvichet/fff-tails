@@ -302,6 +302,27 @@ Object.keys(baseSchema.shape).forEach((field) => {
         return
       }
 
+      // Validate on submit only: when loantype_id === 13
+      if (Number(newForm.loantype_id) === 13) {
+        const rate = Number(newForm.loan_interest_rate) || 0
+        const totalCash = Number(newForm.loan_totalcash) || 0
+        const period = Number(newForm.loan_peroid) || 0
+        const principle = Number(newForm.loan_principle) || 0
+
+        const minPrinciple = period > 0 ? (((rate * totalCash) / period )+(totalCash/period)): 0
+
+        if (principle <= 0 || principle < minPrinciple) {
+          errors.loan_principle = "Loan principle must be greater than 0 / greater than interest"
+          errorMsg.value = errors.loan_principle
+          showToast(
+            `Invalid Loan Principle`,
+            errors.loan_principle,
+            `error`
+          )
+          return
+        }
+      }
+
       const fd = new FormData()
 
       const formDataObj = parsed.data
@@ -352,46 +373,6 @@ Object.keys(baseSchema.shape).forEach((field) => {
     }
 
   }
-
-
-  // Filtered options
-  // const searchInput = ref("")
-  // const filteredCustomers = computed(() =>
-  //   customerName1.value.filter(c =>
-  //     c.label.toLowerCase().includes(searchInput.value.toLowerCase()) ||
-  //     String(c.id).includes(searchInput.value)
-  //   )
-  // )
-
-
-  // function onInput<K extends keyof typeof form>(event: Event, field: K) {
-  //   const target = event.target as HTMLInputElement
-  //   if (!target) return
-
-  //   // Remove commas and parse number
-  //   const numericValue = parseFloat(target.value.replace(/,/g, '')) || 0
-
-  //   // Update only the target field
-  //   form[field] = numericValue
-  // }
-
-//  function onInput<K extends keyof typeof form>(event: Event, field: K) {
-//   const target = event.target as HTMLInputElement
-//   if (!target) return
-
-//   // Keep only numbers 0-9
-//   const cleanValue = target.value.replace(/\D/g, '')
-
-//   // Convert to number
-//   const numericValue = Number(cleanValue) || 0
-
-//   // Update form
-//   form[field] = numericValue
-
-//   // Re-render formatted value
-//   target.value = numericValue.toLocaleString()
-// }
-
 
   const isloan_collateral_map_link_1_Valid = computed(() => {
     return form.loan_collateral_map_link_1
@@ -582,6 +563,20 @@ watch(form, () => {
       :options="customerName1"
     />
 
+    <!-- loantype_id -->
+    <div>
+      <div class="flex items-center justify-between">
+        <label class="label">Loan Type<span class="text-red-500 text-sm"> *</span></label>
+        <span class="text-red-500 text-sm">{{ errors.loantype_id }}</span>
+      </div>
+      <select v-model.number="form.loantype_id" class="input">
+        <option value="-1" disabled>Choose...</option>
+        <option v-for="l in loanTypes" :key="l.id" :value="l.id">
+          {{ l.label }}
+        </option>
+      </select>
+    </div>
+
     <!-- currency_id -->
     <div>
       <div class="flex items-center justify-between">
@@ -640,6 +635,15 @@ watch(form, () => {
         />
     </div>
 
+    <!-- loan_interest_rate -->
+    <div>
+      <div class="flex items-center justify-between">
+        <label class="label">Interest Rate (%) <span class="text-red-500 text-sm"> *</span></label>
+        <span class="text-red-500 text-sm">{{ errors.loan_interest_rate }}</span>
+      </div>
+      <input v-model.number="form.loan_interest_rate" type="number" step="0.01" class="input"/>
+    </div>
+
     <!-- loan_principle -->
     <div>
       <div class="flex items-center justify-between">
@@ -670,20 +674,6 @@ watch(form, () => {
       <datalist id="sourceMoneyList">
         <option v-for="s in sourceMoneys" :key="s" :value="s" />
       </datalist>
-    </div>
-
-    <!-- loantype_id -->
-    <div>
-      <div class="flex items-center justify-between">
-        <label class="label">Loan Type<span class="text-red-500 text-sm"> *</span></label>
-        <span class="text-red-500 text-sm">{{ errors.loantype_id }}</span>
-      </div>
-      <select v-model.number="form.loantype_id" class="input">
-        <option value="-1" disabled>Choose...</option>
-        <option v-for="l in loanTypes" :key="l.id" :value="l.id">
-          {{ l.label }}
-        </option>
-      </select>
     </div>
 
     <!-- loan_over_draft -->
@@ -748,15 +738,6 @@ watch(form, () => {
         <span class="text-red-500 text-sm">{{ errors.loan_enddate }}</span>
       </div>
       <input v-model="form.loan_enddate" type="date" class="input"/>
-    </div>
-
-    <!-- loan_interest_rate -->
-    <div>
-      <div class="flex items-center justify-between">
-        <label class="label">Interest Rate (%) <span class="text-red-500 text-sm"> *</span></label>
-        <span class="text-red-500 text-sm">{{ errors.loan_interest_rate }}</span>
-      </div>
-      <input v-model.number="form.loan_interest_rate" type="number" step="0.01" class="input"/>
     </div>
 
   </ComponentCard>

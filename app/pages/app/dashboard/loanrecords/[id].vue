@@ -378,6 +378,27 @@ const updateForm = async () => {
       return
     }
 
+    // Validate on submit only: when loantype_id === 13
+    if (Number(newForm.loantype_id) === 13) {
+      const rate = Number(newForm.loan_interest_rate) || 0
+      const totalCash = Number(newForm.loan_totalcash) || 0
+      const period = Number(newForm.loan_peroid) || 0
+      const principle = Number(newForm.loan_principle) || 0
+
+      const minPrinciple = period > 0 ? (((rate * totalCash) / period )+(totalCash/period)): 0
+
+      if (principle <= 0 || principle < minPrinciple) {
+        errors.loan_principle = "Loan principle must be greater than 0 / greater than interest"
+        errorMsg.value = errors.loan_principle
+        showToast(
+          `Invalid Loan Principle`,
+          errors.loan_principle,
+          `error`
+        )
+        return
+      }
+    }
+
     // console.log("PARSED FORM:", parsed)
     const fd = new FormData()
     const formDataObj = parsed.data
@@ -637,6 +658,20 @@ const onFileDocChange2 = (e: Event) => {
         :options="customerName1"
       />
 
+      <!-- loantype_id -->
+      <div>
+        <div class="flex items-center justify-between">
+          <label class="label">Loan Type<span class="text-red-500 text-sm"> *</span></label>
+          <span class="text-red-500 text-sm">{{ errors.loantype_id }}</span>
+        </div>
+        <select v-model.number="form.loantype_id" class="input">
+          <option value="-1">Choose...</option>
+          <option v-for="l in loanTypes" :key="l.id" :value="l.id">
+            {{ l.label }}
+          </option>
+        </select>
+      </div>
+
       <!-- currency_id -->
       <div>
         <div class="flex items-center justify-between">
@@ -695,7 +730,16 @@ const onFileDocChange2 = (e: Event) => {
         />
     </div>
 
-  <!-- loan_principle -->
+    <!-- loan_interest_rate -->
+    <div>
+      <div class="flex items-center justify-between">
+        <label class="label">Interest Rate (%) <span class="text-red-500 text-sm"> *</span></label>
+        <span class="text-red-500 text-sm">{{ errors.loan_interest_rate }}</span>
+      </div>
+      <input v-model.number="form.loan_interest_rate" type="number" step="0.01" class="input"/>
+    </div>
+
+    <!-- loan_principle -->
     <div>
       <div class="flex items-center justify-between">
         <label class="label">Principle<span class="text-red-500 text-sm"> *</span></label>
@@ -725,20 +769,6 @@ const onFileDocChange2 = (e: Event) => {
       <datalist id="sourceMoneyList">
         <option v-for="s in sourceMoneys" :key="s" :value="s" />
       </datalist>
-    </div>
-
-    <!-- loantype_id -->
-    <div>
-      <div class="flex items-center justify-between">
-        <label class="label">Loan Type<span class="text-red-500 text-sm"> *</span></label>
-        <span class="text-red-500 text-sm">{{ errors.loantype_id }}</span>
-      </div>
-      <select v-model.number="form.loantype_id" class="input">
-        <option value="-1">Choose...</option>
-        <option v-for="l in loanTypes" :key="l.id" :value="l.id">
-          {{ l.label }}
-        </option>
-      </select>
     </div>
 
     <!-- loan_over_draft -->
@@ -805,16 +835,7 @@ const onFileDocChange2 = (e: Event) => {
       <input v-model="form.loan_enddate" type="date" class="input"/>
     </div>
 
-    <!-- loan_interest_rate -->
-    <div>
-      <div class="flex items-center justify-between">
-        <label class="label">Interest Rate (%) <span class="text-red-500 text-sm"> *</span></label>
-        <span class="text-red-500 text-sm">{{ errors.loan_interest_rate }}</span>
-      </div>
-      <input v-model.number="form.loan_interest_rate" type="number" step="0.01" class="input"/>
-    </div>
-
-    </ComponentCard>
+  </ComponentCard>
 
 
   <!-- MIDDLE -->

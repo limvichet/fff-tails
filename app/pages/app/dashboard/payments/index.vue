@@ -185,39 +185,39 @@ const showPayment = (id: number) => {
 // =====================
 // Loan status helper
 // =====================
-const getPaymentStatus = (p: Schedule): number | null => {
-  const TOLERANCE = 0.1
-  const isApproxEqual = (a: number, b: number) => Math.abs(a - b) <= TOLERANCE
+// const getPaymentStatus = (p: Schedule): number | null => {
+//   const TOLERANCE = 0.1
+//   const isApproxEqual = (a: number, b: number) => Math.abs(a - b) <= TOLERANCE
 
-  const loan_totalcash = Number(p.loan_totalcash) || 0
-  const schedule_principle_payment_tt = Number(p.schedule_principle_payment_tt) || 0
-  const schedule_principle_tt = Number(p.schedule_principle_tt) || 0
-  const schedule_totalpay_tt = Number(p.schedule_totalpay_tt) || 0
-  const schedule_totalcashin_tt = Number(p.schedule_totalcashin_tt) || 0
-  const schedule_lessmoney_tt = Number(p.schedule_lessmoney_tt) || 0
+//   const loan_totalcash = Number(p.loan_totalcash) || 0
+//   const schedule_principle_payment_tt = Number(p.schedule_principle_payment_tt) || 0
+//   const schedule_principle_tt = Number(p.schedule_principle_tt) || 0
+//   const schedule_totalpay_tt = Number(p.schedule_totalpay_tt) || 0
+//   const schedule_totalcashin_tt = Number(p.schedule_totalcashin_tt) || 0
+//   const schedule_lessmoney_tt = Number(p.schedule_lessmoney_tt) || 0
 
-  const cash_less_tt =
-    schedule_totalcashin_tt +
-    (schedule_lessmoney_tt < 0 ? Math.abs(schedule_lessmoney_tt) : 0)
+//   const cash_less_tt =
+//     schedule_totalcashin_tt +
+//     (schedule_lessmoney_tt < 0 ? Math.abs(schedule_lessmoney_tt) : 0)
 
-  if (schedule_principle_payment_tt > 0) {
-    const isTotalCashPaid =
-      isApproxEqual(loan_totalcash, schedule_principle_payment_tt) &&
-      schedule_totalcashin_tt + TOLERANCE >= schedule_totalpay_tt
+//   if (schedule_principle_payment_tt > 0) {
+//     const isTotalCashPaid =
+//       isApproxEqual(loan_totalcash, schedule_principle_payment_tt) &&
+//       schedule_totalcashin_tt + TOLERANCE >= schedule_totalpay_tt
 
-    const isSchedulePaid =
-      isApproxEqual(schedule_principle_tt, schedule_principle_payment_tt) &&
-      isApproxEqual(cash_less_tt, schedule_totalpay_tt)
+//     const isSchedulePaid =
+//       isApproxEqual(schedule_principle_tt, schedule_principle_payment_tt) &&
+//       isApproxEqual(cash_less_tt, schedule_totalpay_tt)
 
-    return isTotalCashPaid || isSchedulePaid ? 0 : 1
-  }
+//     return isTotalCashPaid || isSchedulePaid ? 0 : 1
+//   }
 
-  if (schedule_principle_payment_tt === 0) {
-    return 1
-  }
+//   if (schedule_principle_payment_tt === 0) {
+//     return 1
+//   }
 
-  return null
-}
+//   return null
+// }
 
 
   // Sorting
@@ -251,8 +251,36 @@ const getPaymentStatus = (p: Schedule): number | null => {
   }
 
 
+  // const getRowClass = (p: Schedule): string => {
+  //   const status = getPaymentStatus(p)
+
+  //   if (status === 1) {
+  //     return 'bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/40 dark:hover:bg-blue-900/50'
+  //   }
+
+  //   if (status === 0) {
+  //     return 'bg-red-50 hover:bg-red-100 dark:bg-red-950/40 dark:hover:bg-red-900/50'
+  //   }
+
+  //   return 'hover:bg-gray-50 dark:hover:bg-gray-800/50'
+  // }
+
+  // // ពិនិត្យមើលថាតើ Loan កំពុង Active (status === 1) និងថ្ងៃត្រូវបង់បន្ទាប់តូចជាងថ្ងៃបច្ចុប្បន្នឬអត់
+  // const isOverdue = (p: Schedule) => {
+  //   if (!p.next_outstanding_date || getPaymentStatus(p) !== 1) return false
+
+  //   const targetDate = new Date(p.next_outstanding_date)
+  //   const today = new Date()
+
+  //   // កំណត់ម៉ោងទៅ 00:00:00 ដើម្បីប្រៀបធៀបតែថ្ងៃ (មិនគិតម៉ោង)
+  //   targetDate.setHours(0, 0, 0, 0)
+  //   today.setHours(0, 0, 0, 0)
+
+  //   return targetDate < today
+  // }
+
   const getRowClass = (p: Schedule): string => {
-    const status = getPaymentStatus(p)
+    const status = Number(p.payment_status)
 
     if (status === 1) {
       return 'bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/40 dark:hover:bg-blue-900/50'
@@ -264,6 +292,21 @@ const getPaymentStatus = (p: Schedule): number | null => {
 
     return 'hover:bg-gray-50 dark:hover:bg-gray-800/50'
   }
+
+  // ពិនិត្យមើលថាតើ Loan កំពុង Active (status === 1) និងថ្ងៃត្រូវបង់បន្ទាប់តូចជាងថ្ងៃបច្ចុប្បន្នឬអត់
+  const isOverdue = (p: Schedule) => {
+    if (!p.next_outstanding_date || Number(p.payment_status) !== 1) return false
+
+    const targetDate = new Date(p.next_outstanding_date)
+    const today = new Date()
+
+    // កំណត់ម៉ោងទៅ 00:00:00 ដើម្បីប្រៀបធៀបតែថ្ងៃ (មិនគិតម៉ោង)
+    targetDate.setHours(0, 0, 0, 0)
+    today.setHours(0, 0, 0, 0)
+
+    return targetDate < today
+  }
+
 </script>
 
 <template>
@@ -417,25 +460,25 @@ const getPaymentStatus = (p: Schedule): number | null => {
               :class="getRowClass(p)"
             >
 
-              <td class="w-6 px-1 py-2 text-center">
-                <!-- Active Symbol -->
-                <span
-                  v-if="getPaymentStatus(p) === 1"
-                  class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-blue-100 text-blue-600 text-[10px] font-bold"
-                  title="Active"
-                >
-                  ●
-                </span>
+            <td class="w-6 px-1 py-2 text-center">
+              <!-- Active Symbol -->
+              <span
+                v-if="Number(p.payment_status) === 1"
+                class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-blue-100 text-blue-600 text-[10px] font-bold"
+                title="Active"
+              >
+                ●
+              </span>
 
-                <!-- Finish Symbol -->
-                <span
-                  v-else-if="getPaymentStatus(p) === 0"
-                  class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-red-100 text-red-600 text-[10px] font-bold"
-                  title="Finish"
-                >
-                  ✓
-                </span>
-              </td>
+              <!-- Finish Symbol -->
+              <span
+                v-else-if="Number(p.payment_status) === 0"
+                class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-red-100 text-red-600 text-[10px] font-bold"
+                title="Finish"
+              >
+                ✓
+              </span>
+            </td>
               
               <td class="px-1 py-2">
                 {{ (page - 1) * perPage + i + 1 }}
@@ -468,7 +511,14 @@ const getPaymentStatus = (p: Schedule): number | null => {
               </td>
 
               <td class="px-1 py-2">
-                {{ p.next_outstanding_date ? formatDateForOutput(new Date(p.next_outstanding_date)) : "" }}              
+                <span
+                  v-if="p.next_outstanding_date"
+                  :class="isOverdue(p)
+                    ? 'bg-orange-500 text-white text-xs font-normal rounded px-2 py-1'
+                    : ''"
+                >
+                  {{ p.next_outstanding_date ? formatDateForOutput(new Date(p.next_outstanding_date)) : "" }} 
+                </span>             
               </td>
 
               <td class="px-1 py-2">
@@ -490,13 +540,13 @@ const getPaymentStatus = (p: Schedule): number | null => {
               </td>
 
               <td class="px-1 py-2 text-left">
-                  <span
-                    :class="getPaymentStatus(p) === 1 
-                      ? 'bg-blue-600 text-white text-xs font-normal rounded px-2 py-1' 
-                      : 'bg-red-600 text-white text-xs font-normal rounded px-2 py-1'"
-                  >
-                    {{ getPaymentStatus(p) === 1 ? 'Active' : 'Finish' }}
-                  </span>
+                <span
+                  :class="Number(p.payment_status) === 1
+                    ? 'bg-blue-600 text-white text-xs font-normal rounded px-2 py-1'
+                    : 'bg-red-600 text-white text-xs font-normal rounded px-2 py-1'"
+                >
+                  {{ Number(p.payment_status) === 1 ? 'Active' : 'Finish' }}
+                </span>
               </td>
 
               <td class="px-1 py-2">

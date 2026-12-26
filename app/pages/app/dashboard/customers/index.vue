@@ -305,92 +305,155 @@ const deleteCustomer = async () => {
           Loading...
         </div>
 
-        <!-- Table -->
-        <div v-else
-          class="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
-          <div class="max-w-full overflow-x-auto custom-scrollbar">
-            <table class="min-w-full">
-              <thead>
-                <tr class="border-b border-gray-200 dark:border-gray-700">
-                  <th class="px-4 py-2 text-sm font-semibold text-left w-[3%]">#</th>
-                  <th class="px-2 py-2 text-sm font-semibold text-left sm:w-[13%] w-[40%]">Name1</th>
-                  <th class="px-2 py-2 text-sm font-semibold text-left sm:w-[13%] w-[40%]">Name2</th>
-                  <th class="px-2 py-2 text-sm font-semibold text-left sm:w-[8%] w-[20%] hidden sm:table-cell">Phone1
-                  </th>
-                  <th class="px-2 py-2 text-sm font-semibold text-left sm:w-[8%] w-[20%] hidden sm:table-cell">DOB</th>
-                  <th class="px-2 py-2 text-sm font-semibold text-left sm:w-[12%] w-[20%] hidden sm:table-cell">Created
-                  </th>
-                  <th class="px-2 py-2 text-sm font-semibold text-left sm:w-[12%] w-[20%] hidden sm:table-cell">Updated
-                  </th>
-                  <th class="px-2 py-2 text-sm font-semibold text-center sm:w-[15%] w-[15%]">Actions</th>
-                </tr>
-              </thead>
-
-              <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
-                <tr v-for="(c, i) in paginated" :key="c.id"
-                  class="border-t border-gray-100 dark:border-gray-800 hover:bg-blue-300/20 transition">
-                  <td class="px-4 py-2 text-sm">
-                    {{ (page - 1) * perPage + i + 1 }}
-                  </td>
-
-                  <td class="px-1 py-2 text-sm">
-                    <!-- {{ c.nametitle1.nametitle_kh}} -->
+        <!-- Data Display (Responsive) -->
+        <div v-else>
+          <!-- ========================================== -->
+          <!-- 1. MOBILE CARD VIEW (បង្ហាញតែលើទូរសព្ទ < 768px) -->
+          <!-- ========================================== -->
+          <div class="grid grid-cols-1 gap-3 md:hidden">
+            <div 
+              v-for="(c, i) in paginated" 
+              :key="'card-' + c.id"
+              class="p-4 rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-white/[0.03] flex flex-col gap-3"
+            >
+              <!-- Card Header: លេខរៀង និង ឈ្មោះទី១ -->
+              <div class="flex items-start justify-between border-b border-gray-100 dark:border-gray-800 pb-2.5">
+                <div>
+                  <span class="inline-block px-2 py-0.5 text-xs font-medium bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 rounded-md mb-1">
+                    #{{ (page - 1) * perPage + i + 1 }}
+                  </span>
+                  <h4 class="text-base font-bold text-gray-800 dark:text-white">
                     {{ c.nametitle1?.nametitle_kh }} {{ c.cust_name_1 }}
-                  </td>
+                  </h4>
+                  <p v-if="c.cust_name_2" class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                    អ្នករួមខ្ចី/ទី២: <span class="font-medium text-gray-700 dark:text-gray-300">{{ c.nametitle2?.nametitle_kh }} {{ c.cust_name_2 }}</span>
+                  </p>
+                </div>
+              </div>
 
-                  <td class="px-1 py-2 text-sm">
-                    <!-- {{ c.nametitle1.nametitle_kh}} -->
-                    {{ c.nametitle2?.nametitle_kh }} {{ c.cust_name_2 }}
-                  </td>
+              <!-- Card Body: ព័ត៌មានលម្អិត (ទូរសព្ទ, ថ្ងៃខែឆ្នាំកំណើត, អ្នកបង្កើត) -->
+              <div class="grid grid-cols-2 gap-y-2 gap-x-3 text-xs text-gray-600 dark:text-gray-300">
+                <div>
+                  <span class="text-gray-400 block">លេខទូរសព្ទ៖</span>
+                  <span class="font-medium">{{ c.cust_phone_1 || "-" }}</span>
+                </div>
+                <div>
+                  <span class="text-gray-400 block">ថ្ងៃខែឆ្នាំកំណើត៖</span>
+                  <span class="font-medium">{{ c.cust_dob_1 ? formatDateForOutput(new Date(c.cust_dob_1)) : "-" }}</span>
+                </div>
+                <div class="col-span-2 pt-1 border-t border-dashed border-gray-100 dark:border-gray-800 flex flex-col gap-1">
+                  <div class="flex justify-between">
+                    <span class="text-gray-400">បង្កើតដោយ៖</span>
+                    <span><strong class="font-medium">{{ c.createdby.employee.full_name }}</strong> ({{ formatDateForOutput(new Date(c.created_at)) }})</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-gray-400">កែប្រែដោយ៖</span>
+                    <span><strong class="font-medium">{{ c.updatedby.employee.full_name }}</strong> ({{ formatDateForOutput(new Date(c.updated_at)) }})</span>
+                  </div>
+                </div>
+              </div>
 
-                  <td class="px-1 py-2 text-sm hidden sm:table-cell">
-                    {{ c.cust_phone_1 }}
-                  </td>
+              <!-- Card Footer: ប៊ូតុង Edit & Delete ធំងាយស្រួលចុចលើទូរសព្ទ -->
+              <div class="grid grid-cols-2 gap-2 pt-2 border-t border-gray-100 dark:border-gray-800">
+                <button 
+                  @click="editCustomer(c.id)"
+                  class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 active:scale-[0.98] transition text-white text-xs font-medium"
+                >
+                  <component :is="PencilIcon" class="w-4 h-4" />
+                  <span>Edit</span>
+                </button>
 
-                  <td class="px-1 py-2 text-sm hidden sm:table-cell">
-                    {{ c.cust_dob_1 ? formatDateForOutput(new Date(c.cust_dob_1)) : "-" }}
-                  </td>
+                <button 
+                  @click="openDeleteModal(c.id)"
+                  class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-red-600 hover:bg-red-700 active:scale-[0.98] transition text-white text-xs font-medium"
+                >
+                  <component :is="TrashIcon" class="w-4 h-4" />
+                  <span>Delete</span>
+                </button>
+              </div>
+            </div>
 
-                  <td class="px-1 py-2 text-sm hidden sm:table-cell">
-                    <span class="font-semibold">{{ c.createdby.employee.full_name }}</span> - {{ formatDateForOutput(new
-                      Date(c.created_at)) }}
-                  </td>
+            <!-- Empty State សម្រាប់ Mobile -->
+            <div v-if="paginated.length === 0" class="text-center py-8 text-sm text-gray-500 border border-dashed border-gray-300 dark:border-gray-700 rounded-xl">
+              No customers found.
+            </div>
+          </div>
 
-                  <td class="px-1 py-2 text-sm hidden sm:table-cell">
-                    <span class="font-semibold">{{ c.updatedby.employee.full_name }}</span> - {{ formatDateForOutput(new
-                      Date(c.updated_at)) }}
-                  </td>
+          <!-- ============================================= -->
+          <!-- 2. DESKTOP TABLE VIEW (បង្ហាញលើ Tablet/PC >= 768px) -->
+          <!-- ============================================= -->
+          <div class="hidden md:block overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+            <div class="max-w-full overflow-x-auto custom-scrollbar">
+              <table class="min-w-full">
+                <thead>
+                  <tr class="border-b border-gray-200 dark:border-gray-700">
+                    <th class="px-4 py-2 text-sm font-semibold text-left w-[3%]">#</th>
+                    <th class="px-2 py-2 text-sm font-semibold text-left w-[15%]">Name1</th>
+                    <th class="px-2 py-2 text-sm font-semibold text-left w-[15%]">Name2</th>
+                    <th class="px-2 py-2 text-sm font-semibold text-left w-[10%]">Phone1</th>
+                    <th class="px-2 py-2 text-sm font-semibold text-left w-[10%]">DOB</th>
+                    <th class="px-2 py-2 text-sm font-semibold text-left w-[16%]">Created</th>
+                    <th class="px-2 py-2 text-sm font-semibold text-left w-[16%]">Updated</th>
+                    <th class="px-2 py-2 text-sm font-semibold text-center w-[15%]">Actions</th>
+                  </tr>
+                </thead>
 
-                  <td class="flex items-center justify-end gap-1 px-1 py-2">
-                    <div class="flex flex-wrap items-center justify-left gap-1 py-1">
-                      <button @click="editCustomer(c.id)"
-                        class="inline-flex items-center gap-1 px-1 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-sm">
-                        <!-- Pencil Icon -->
-                        <component :is="PencilIcon" class="w-4 h-4" />
-                        <!-- Text -->
-                        <span>Edit</span>
-                      </button>
+                <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                  <tr v-for="(c, i) in paginated" :key="'row-' + c.id"
+                    class="border-t border-gray-100 dark:border-gray-800 hover:bg-blue-300/20 transition">
+                    <td class="px-4 py-2 text-sm">
+                      {{ (page - 1) * perPage + i + 1 }}
+                    </td>
 
-                      <button @click="openDeleteModal(c.id)"
-                        class="inline-flex items-center gap-0.5 px-1 py-1 rounded bg-red-600 hover:bg-red-700 text-white text-sm">
+                    <td class="px-2 py-2 text-sm">
+                      {{ c.nametitle1?.nametitle_kh }} {{ c.cust_name_1 }}
+                    </td>
 
-                        <!-- Trash Icon -->
-                        <component :is="TrashIcon" class="w-4 h-4" />
+                    <td class="px-2 py-2 text-sm">
+                      {{ c.nametitle2?.nametitle_kh }} {{ c.cust_name_2 }}
+                    </td>
 
-                        <!-- Text -->
-                        Delete
-                      </button>
-                    </div>
-                  </td>
-                </tr>
+                    <td class="px-2 py-2 text-sm">
+                      {{ c.cust_phone_1 }}
+                    </td>
 
-                <tr v-if="paginated.length === 0">
-                  <td colspan="5" class="text-center py-6">
-                    No customers found.
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+                    <td class="px-2 py-2 text-sm">
+                      {{ c.cust_dob_1 ? formatDateForOutput(new Date(c.cust_dob_1)) : "-" }}
+                    </td>
+
+                    <td class="px-2 py-2 text-sm">
+                      <span class="font-semibold">{{ c.createdby.employee.full_name }}</span> - {{ formatDateForOutput(new Date(c.created_at)) }}
+                    </td>
+
+                    <td class="px-2 py-2 text-sm">
+                      <span class="font-semibold">{{ c.updatedby.employee.full_name }}</span> - {{ formatDateForOutput(new Date(c.updated_at)) }}
+                    </td>
+
+                    <td class="px-2 py-2">
+                      <div class="flex items-center justify-center gap-1.5">
+                        <button @click="editCustomer(c.id)"
+                          class="inline-flex items-center gap-1 px-2 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs">
+                          <component :is="PencilIcon" class="w-3.5 h-3.5" />
+                          <span>Edit</span>
+                        </button>
+
+                        <button @click="openDeleteModal(c.id)"
+                          class="inline-flex items-center gap-1 px-2 py-1 rounded bg-red-600 hover:bg-red-700 text-white text-xs">
+                          <component :is="TrashIcon" class="w-3.5 h-3.5" />
+                          <span>Delete</span>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <tr v-if="paginated.length === 0">
+                    <td colspan="8" class="text-center py-6 text-sm text-gray-500">
+                      No customers found.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
 
