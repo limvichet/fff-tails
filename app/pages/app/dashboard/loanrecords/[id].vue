@@ -388,7 +388,7 @@ const updateForm = async () => {
       const minPrinciple = period > 0 ? (((rate * totalCash) / period )+(totalCash/period)): 0
 
       if (principle <= 0 || principle < minPrinciple) {
-        errors.loan_principle = "Loan principle must be greater than 0 / greater than interest"
+        errors.loan_principle = "must be greater than interest"
         errorMsg.value = errors.loan_principle
         showToast(
           `Invalid Loan Principle`,

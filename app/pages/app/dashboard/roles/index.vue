@@ -18,6 +18,7 @@ import { ref, computed, onMounted, watch } from "vue"
 import { useMessage } from "~/composables/useMessage"
 
 const { errorMsg } = useMessage()
+const router = useRouter()
 
 // TYPES
 type Role = {
@@ -111,6 +112,10 @@ const nextPage = () => {
     fetchRoles()
   }
 }
+
+const edit = (id: number) => {
+  router.push(`/app/dashboard/roles/${id}`)
+}
 </script>
 
 <template>
@@ -146,6 +151,7 @@ const nextPage = () => {
               <th class="px-3 py-2 text-left">Name</th>
               <th class="px-3 py-2 text-left">Slug</th>
               <th class="px-3 py-2 text-left">Status</th>
+              <!-- <th class="px-3 py-2 text-left">Action</th> -->
             </tr>
           </thead>
 
@@ -173,13 +179,20 @@ const nextPage = () => {
                     ? 'text-green-600 font-semibold'
                     : 'text-red-500 font-semibold'"
                 >
-                  {{ r.active ? "Active" : "Inactive" }}
+                  {{ r.active ? "Active" : "Inactive" }} 
                 </span>
               </td>
+
+              <!-- <td class="px-3 py-2">
+                <button @click="edit(r.id)"
+                  class="px-1 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-sm"> Edit
+                </button>
+              </td> -->
+
             </tr>
 
             <tr v-if="paginated.length === 0">
-              <td colspan="4" class="text-center py-6 text-gray-400">
+              <td colspan="5" class="text-center py-6 text-gray-400">
                 No roles found.
               </td>
             </tr>

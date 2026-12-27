@@ -332,6 +332,17 @@ function calculateScheduleInterest(
   }
 }
 
+
+const isScheduleActionDisabled = (s: Schedule, i: number) => {
+  if (loan.value?.loantype_id === 14 || loan.value?.loantype_id === 36) {
+    return false
+  }
+  return (
+    i > 0 &&
+    (Number(schedules.value[i - 1]?.schedule_paidcash) === 0 ||
+      Number(s.schedule_outstanding) === 0)
+  )
+}
 </script>
 
 <template>
@@ -355,7 +366,7 @@ function calculateScheduleInterest(
         Loading...
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+      <!-- <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
 
         <div>
           <label class="label">Loan</label>
@@ -372,197 +383,317 @@ function calculateScheduleInterest(
           <input class="input" :value="customer?.cust_name_2" readonly />
         </div>
 
+      </div> -->
+
+      <div class="grid grid-cols-3 gap-2 sm:gap-4">
+
+        <div class="min-w-0">
+          <label class="label">Loan</label>
+          <input class="input" :value="loan.id" readonly />
+        </div>
+
+        <div class="min-w-0">
+          <label class="label">Customer</label>
+          <input class="input" :value="customer?.cust_name_1" readonly />
+        </div>
+
+        <div class="min-w-0">
+          <label class="label">Spouse/Partner</label>
+          <input class="input" :value="customer?.cust_name_2" readonly />
+        </div>
+
       </div>
+
     </ComponentCard>
 
     <!-- ================= PAYMENT TABLE ================= -->
     <!-- <ComponentCard title="2. Payment Schedule" class="mt-3"> -->
 
-      <div class="overflow-x-auto rounded-xl border mt-3 border-gray-200 dark:border-gray-800">
+      <!-- <div class="overflow-x-auto rounded-xl border mt-3 border-gray-200 dark:border-gray-800"> -->
 
-        <table class="min-w-full text-sm text-left">
+        <!-- ================= MOBILE CARD LIST ================= -->
+        <div class="md:hidden space-y-4 mt-3">
+          <div
+            v-for="(s, i) in paginatedData"
+            :key="s.id"
+            class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm p-4 space-y-1.5 text-sm"
+          >
+            <div class="flex justify-between items-center">
+              <span class="text-gray-600 dark:text-gray-400">#</span>
+              <span class="font-medium text-gray-900 dark:text-white">{{ getIndex(i) }}</span>
+            </div>
 
-          <!-- HEADER -->
-          <thead class="bg-gray-100 dark:bg-gray-800 border-b text-left">
-            <tr>
-              <th class="px-3 py-3">#</th>
-              <th class="px-3 py-3">Start</th>
-              <th class="px-3 py-3">End</th>
-              <th class="px-3 py-3">Month</th>
-              <th class="px-3 py-3">Outstanding</th>
-              <th class="px-3 py-3">Principle</th>
-              <th class="px-3 py-3">Rate</th>
-              <th class="px-3 py-3">Interest</th>
-              <th class="px-3 py-3">Total</th>
-              <th class="px-3 py-3">Cashin</th>
-              <th class="px-3 py-3">Paid</th>
-              <th class="px-3 py-3">Balance</th>
-              <th class="px-3 py-3">Remain</th>
-              <th class="px-3 py-3">Preless</th>
-              <th class="px-3 py-3">Lessmoney</th>
-              <th class="px-3 py-3">Invoice</th>
-              <th class="px-3 py-3">Note</th>
-              <th class="px-3 py-3">Status</th>
-            </tr>
-          </thead>
+            <div class="flex justify-between items-center">
+              <span class="text-gray-600 dark:text-gray-400">Start</span>
+              <span class="text-gray-900 dark:text-white">{{ formatDateForOutput(new Date(s.schedule_startdate)) }}</span>
+            </div>
 
-          <!-- BODY -->
-          <tbody class="divide-y">
+            <div class="flex justify-between items-center">
+              <span class="text-gray-600 dark:text-gray-400">End</span>
+              <span class="text-gray-900 dark:text-white">{{ formatDateForOutput(new Date(s.schedule_enddate)) }}</span>
+            </div>
 
-            <tr v-for="(s, i) in paginatedData" :key="s.id"
-                class="hover:bg-blue-50 dark:hover:bg-white/5">
+            <div class="flex justify-between items-center">
+              <span class="text-gray-600 dark:text-gray-400">Month</span>
+              <span class="text-gray-900 dark:text-white">{{ s.ForMonth }}</span>
+            </div>
 
-              <td class="px-3 py-2">
-                {{ getIndex(i) }}
-              </td>
+            <div class="flex justify-between items-center">
+              <span class="text-gray-600 dark:text-gray-400">Outstanding</span>
+              <span class="text-blue-600 dark:text-blue-400">{{ formatNumber(s.schedule_outstanding) }}</span>
+            </div>
 
-              <td class="px-3 py-2">
-                {{ formatDateForOutput(new Date(s.schedule_startdate)) }}
-              </td>
+            <div class="flex justify-between items-center">
+              <span class="text-gray-600 dark:text-gray-400">Principle</span>
+              <span class="text-blue-600 dark:text-blue-400">{{ formatNumber(s.schedule_principle) }}</span>
+            </div>
 
-              <td class="px-3 py-2">
-                {{ formatDateForOutput(new Date(s.schedule_enddate)) }}
-              </td>
+            <div class="flex justify-between items-center">
+              <span class="text-gray-600 dark:text-gray-400">Rate</span>
+              <span class="text-blue-600 dark:text-blue-400">{{ formatNumber(s.schedule_interest_rate) }}</span>
+            </div>
 
-              <td class="px-3 py-2">
-                {{ s.ForMonth }}
-              </td>
+            <div class="flex justify-between items-center">
+              <span class="text-gray-600 dark:text-gray-400">Interest</span>
+              <span class="text-blue-600 dark:text-blue-400">{{ formatNumber(s.schedule_interest) }}</span>
+            </div>
 
-              <td class="px-3 py-2 text-blue-600">
-                {{ formatNumber(s.schedule_outstanding) }}
-              </td>
+            <div class="flex justify-between items-center">
+              <span class="text-gray-600 dark:text-gray-400">Total</span>
+              <span class="text-blue-600 dark:text-blue-400 font-medium">{{ formatNumber(s.schedule_totalpay) }}</span>
+            </div>
 
-              <td class="px-3 py-2 text-blue-600">
-                {{ formatNumber(s.schedule_principle) }}
-              </td>
+            <div class="flex justify-between items-center">
+              <span class="text-gray-600 dark:text-gray-400">Cashin</span>
+              <span class="text-gray-900 dark:text-white">{{ formatNumber(s.schedule_totalcashin) }}</span>
+            </div>
 
-              <td class="px-3 py-2 text-blue-600">
-                {{ formatNumber(s.schedule_interest_rate) }}
-              </td>
+            <div class="flex justify-between items-center">
+              <span class="text-gray-600 dark:text-gray-400">Paid</span>
+              <span class="text-green-600 dark:text-green-400">{{ formatNumber(s.schedule_paidcash) }}</span>
+            </div>
 
-              <td class="px-3 py-2 text-blue-600">
-                {{ formatNumber(s.schedule_interest) }}
-              </td>
+            <div class="flex justify-between items-center">
+              <span class="text-gray-600 dark:text-gray-400">Balance</span>
+              <span class="text-yellow-600 dark:text-yellow-400">{{ formatNumber(s.schedule_balance) }}</span>
+            </div>
 
-              <td class="px-3 py-2 text-blue-600">
-                <button @click="paymentOpenModal(s.id)" type="button" class="text-xs rounded px-2 py-1 w-auto"
-                  :class="[
-                    // Color logic
-                    s.schedule_totalpay > 0
-                      ? (Number(s.schedule_totalpay) === Number(s.schedule_paidcash)
-                        ? 'bg-red-800 text-white'
-                        : 'bg-blue-800 text-white')
-                      : '',
+            <div class="flex justify-between items-center">
+              <span class="text-gray-600 dark:text-gray-400">Remain</span>
+              <span class="text-red-500">{{ formatNumber(s.schedule_remaincash) }}</span>
+            </div>
 
-                    // Disabled styling logic
-                    (loan?.loantype_id === 14 || loan?.loantype_id === 36)
-                      ? ''
-                      : (i > 0 &&
-                        (Number(schedules[i - 1]?.schedule_paidcash) === 0 ||
-                          Number(s.schedule_outstanding) === 0))
-                        ? 'opacity-50 cursor-not-allowed'
-                        : ''
-                  ]"
-                  :disabled="!(loan?.loantype_id === 14 || loan?.loantype_id === 36) && i > 0 && (Number(schedules[i - 1]?.schedule_paidcash) === 0 || Number(s.schedule_outstanding) === 0)">
-                  {{ formatNumber(s.schedule_totalpay) }}
-                </button>
-              </td>
+            <div class="flex justify-between items-center">
+              <span class="text-gray-600 dark:text-gray-400">Preless</span>
+              <span class="text-red-500">{{ formatNumber(s.schedule_totalpreless) }}</span>
+            </div>
 
-              <!-- Cashin -->
-              <td class="px-3 py-2">
-                <button 
-                  @click="paymentCashinOpenModal(s.id)"
-                  type="button" class="text-xs rounded px-2 py-1 w-auto" :class="[
-                  // Color logic
+            <div class="flex justify-between items-center">
+              <span class="text-gray-600 dark:text-gray-400">Lessmoney</span>
+              <span class="text-red-500">{{ formatNumber(s.schedule_lessmoney) }}</span>
+            </div>
+
+            <div class="flex justify-between items-center">
+              <span class="text-gray-600 dark:text-gray-400">Invoice</span>
+              <span class="text-red-500">{{ s.invoice || '-' }}</span>
+            </div>
+
+            <div class="flex justify-between items-start gap-4">
+              <span class="text-gray-600 dark:text-gray-400 shrink-0">Note</span>
+              <span class="text-red-500 text-right">{{ s.schedule_note || '-' }}</span>
+            </div>
+
+            <div class="flex justify-between items-center">
+              <span class="text-gray-600 dark:text-gray-400">Status</span>
+              <span :class="['px-2 py-0.5 rounded text-xs font-medium', getStatusClass(s)]">
+                {{ getStatus(s) }}
+              </span>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="grid grid-cols-3 gap-2 pt-3 mt-2 border-t border-gray-100 dark:border-gray-800">
+              <button
+                @click="paymentOpenModal(s.id)"
+                type="button"
+                :disabled="isScheduleActionDisabled(s, i)"
+                class="py-1.5 px-2 text-xs font-medium rounded border transition text-center"
+                :class="[
                   s.schedule_totalpay > 0
                     ? (Number(s.schedule_totalpay) === Number(s.schedule_paidcash)
-                      ? 'bg-red-700 text-white'
-                      : 'bg-green-800 text-white')
-                    : '',
+                      ? 'border-red-800 text-red-800 dark:border-red-500 dark:text-red-400 hover:bg-red-800 hover:text-white'
+                      : 'border-blue-800 text-blue-800 dark:border-blue-500 dark:text-blue-400 hover:bg-blue-800 hover:text-white')
+                    : 'border-gray-300 text-gray-700 dark:border-gray-600 dark:text-gray-300',
+                  isScheduleActionDisabled(s, i) ? 'opacity-50 cursor-not-allowed' : ''
+                ]"
+              >
+                Total
+              </button>
 
-                  // Disabled styling logic
-                  (loan?.loantype_id === 14 || loan?.loantype_id === 36)
-                    ? ''
-                    : (i > 0 &&
-                      (Number(schedules[i - 1]?.schedule_paidcash) === 0 ||
-                        Number(s.schedule_outstanding) === 0))
-                      ? 'opacity-50 cursor-not-allowed'
-                      : ''
-                ]" 
-                :disabled="!(loan?.loantype_id === 14 || loan?.loantype_id === 36) && i > 0 && (Number(schedules[i - 1]?.schedule_paidcash) === 0 || Number(s.schedule_outstanding) === 0)">
-                  {{ formatNumber(s.schedule_totalcashin) }}
-                </button>
-              </td>
+              <button
+                @click="paymentCashinOpenModal(s.id)"
+                type="button"
+                :disabled="isScheduleActionDisabled(s, i)"
+                class="py-1.5 px-2 text-xs font-medium rounded border transition text-center"
+                :class="[
+                  s.schedule_totalpay > 0
+                    ? (Number(s.schedule_totalpay) === Number(s.schedule_paidcash)
+                      ? 'border-red-700 text-red-700 dark:border-red-500 dark:text-red-400 hover:bg-red-700 hover:text-white'
+                      : 'border-green-800 text-green-800 dark:border-green-500 dark:text-green-400 hover:bg-green-800 hover:text-white')
+                    : 'border-gray-300 text-gray-700 dark:border-gray-600 dark:text-gray-300',
+                  isScheduleActionDisabled(s, i) ? 'opacity-50 cursor-not-allowed' : ''
+                ]"
+              >
+                Cashin
+              </button>
 
-              <td class="px-3 py-2 text-green-600">
-                {{ formatNumber(s.schedule_paidcash) }}
-              </td>
+              <button
+                @click="paymentPrelessOpenModal(s.id)"
+                type="button"
+                :disabled="isScheduleActionDisabled(s, i)"
+                class="py-1.5 px-2 text-xs font-medium rounded border transition text-center"
+                :class="[
+                  s.schedule_totalpay > 0
+                    ? (Number(s.schedule_totalpay) === Number(s.schedule_paidcash)
+                      ? 'border-red-600 text-red-600 dark:border-red-500 dark:text-red-400 hover:bg-red-600 hover:text-white'
+                      : 'border-yellow-700 text-yellow-700 dark:border-yellow-500 dark:text-yellow-400 hover:bg-yellow-700 hover:text-white')
+                    : 'border-gray-300 text-gray-700 dark:border-gray-600 dark:text-gray-300',
+                  isScheduleActionDisabled(s, i) ? 'opacity-50 cursor-not-allowed' : ''
+                ]"
+              >
+                Preless
+              </button>
+            </div>
+          </div>
 
-              <td class="px-3 py-2 text-yellow-600">
-                {{ formatNumber(s.schedule_balance) }}
-              </td>
+          <!-- EMPTY MOBILE -->
+          <div v-if="schedules.length === 0" class="text-center py-8 text-gray-400 border rounded-lg">
+            No payments found.
+          </div>
+        </div>
 
-              <td class="px-3 py-2 text-red-500">
-                {{ formatNumber(s.schedule_remaincash) }}
-              </td>
+        <!-- ================= DESKTOP PAYMENT TABLE ================= -->
+        <div class="hidden md:block overflow-x-auto rounded-xl border mt-3 border-gray-200 dark:border-gray-800">
+          <table class="min-w-full text-sm text-left">
+            <!-- HEADER -->
+            <thead class="bg-gray-100 dark:bg-gray-800 border-b text-left">
+              <tr>
+                <th class="px-3 py-3">#</th>
+                <th class="px-3 py-3">Start</th>
+                <th class="px-3 py-3">End</th>
+                <th class="px-3 py-3">Month</th>
+                <th class="px-3 py-3">Outstanding</th>
+                <th class="px-3 py-3">Principle</th>
+                <th class="px-3 py-3">Rate</th>
+                <th class="px-3 py-3">Interest</th>
+                <th class="px-3 py-3">Total</th>
+                <th class="px-3 py-3">Cashin</th>
+                <th class="px-3 py-3">Paid</th>
+                <th class="px-3 py-3">Balance</th>
+                <th class="px-3 py-3">Remain</th>
+                <th class="px-3 py-3">Preless</th>
+                <th class="px-3 py-3">Lessmoney</th>
+                <th class="px-3 py-3">Invoice</th>
+                <th class="px-3 py-3">Note</th>
+                <th class="px-3 py-3">Status</th>
+              </tr>
+            </thead>
 
-              <td class="px-3 py-2 text-red-500">
-                <button @click="paymentPrelessOpenModal(s.id)" type="button" class="text-xs rounded px-2 py-1 w-auto"
-                  :class="[
-                    // Color logic
-                    s.schedule_totalpay > 0
-                      ? (Number(s.schedule_totalpay) === Number(s.schedule_paidcash)
-                        ? 'bg-red-600 text-white'
-                        : 'bg-yellow-800 text-white')
-                      : '',
+            <!-- BODY -->
+            <tbody class="divide-y">
+              <tr v-for="(s, i) in paginatedData" :key="s.id"
+                  class="hover:bg-blue-50 dark:hover:bg-white/5">
+                <td class="px-3 py-2">{{ getIndex(i) }}</td>
+                <td class="px-3 py-2">{{ formatDateForOutput(new Date(s.schedule_startdate)) }}</td>
+                <td class="px-3 py-2">{{ formatDateForOutput(new Date(s.schedule_enddate)) }}</td>
+                <td class="px-3 py-2">{{ s.ForMonth }}</td>
+                <td class="px-3 py-2 text-blue-600">{{ formatNumber(s.schedule_outstanding) }}</td>
+                <td class="px-3 py-2 text-blue-600">{{ formatNumber(s.schedule_principle) }}</td>
+                <td class="px-3 py-2 text-blue-600">{{ formatNumber(s.schedule_interest_rate) }}</td>
+                <td class="px-3 py-2 text-blue-600">{{ formatNumber(s.schedule_interest) }}</td>
 
-                    // Disabled styling logic
-                    (loan?.loantype_id === 14 || loan?.loantype_id === 36)
-                      ? ''
-                      : (i > 0 &&
-                        (Number(schedules[i - 1]?.schedule_paidcash) === 0 ||
-                          Number(s.schedule_outstanding) === 0))
-                        ? 'opacity-50 cursor-not-allowed'
-                        : ''
-                  ]"
-                  :disabled="!(loan?.loantype_id === 14 || loan?.loantype_id === 36) && i > 0 && (Number(schedules[i - 1]?.schedule_paidcash) === 0 || Number(s.schedule_outstanding) === 0)">
-                  {{ formatNumber(s.schedule_totalpreless) }}
-                </button>
-              </td>
+                <td class="px-3 py-2 text-blue-600">
+                  <button
+                    @click="paymentOpenModal(s.id)"
+                    type="button"
+                    class="text-xs rounded px-2 py-1 w-auto"
+                    :class="[
+                      s.schedule_totalpay > 0
+                        ? (Number(s.schedule_totalpay) === Number(s.schedule_paidcash)
+                          ? 'bg-red-800 text-white'
+                          : 'bg-blue-800 text-white')
+                        : '',
+                      isScheduleActionDisabled(s, i) ? 'opacity-50 cursor-not-allowed' : ''
+                    ]"
+                    :disabled="isScheduleActionDisabled(s, i)"
+                  >
+                    {{ formatNumber(s.schedule_totalpay) }}
+                  </button>
+                </td>
 
-              <td class="px-3 py-2 text-red-500">
-                {{ formatNumber(s.schedule_lessmoney) }}
-              </td>
+                <td class="px-3 py-2">
+                  <button
+                    @click="paymentCashinOpenModal(s.id)"
+                    type="button"
+                    class="text-xs rounded px-2 py-1 w-auto"
+                    :class="[
+                      s.schedule_totalpay > 0
+                        ? (Number(s.schedule_totalpay) === Number(s.schedule_paidcash)
+                          ? 'bg-red-700 text-white'
+                          : 'bg-green-800 text-white')
+                        : '',
+                      isScheduleActionDisabled(s, i) ? 'opacity-50 cursor-not-allowed' : ''
+                    ]"
+                    :disabled="isScheduleActionDisabled(s, i)"
+                  >
+                    {{ formatNumber(s.schedule_totalcashin) }}
+                  </button>
+                </td>
 
-              <td class="px-3 py-2 text-red-500">
-                {{ s.invoice }}
-              </td>
+                <td class="px-3 py-2 text-green-600">{{ formatNumber(s.schedule_paidcash) }}</td>
+                <td class="px-3 py-2 text-yellow-600">{{ formatNumber(s.schedule_balance) }}</td>
+                <td class="px-3 py-2 text-red-500">{{ formatNumber(s.schedule_remaincash) }}</td>
 
-              <td class="px-3 py-2 text-red-500">
-                {{ s.schedule_note }}
-              </td>
+                <td class="px-3 py-2 text-red-500">
+                  <button
+                    @click="paymentPrelessOpenModal(s.id)"
+                    type="button"
+                    class="text-xs rounded px-2 py-1 w-auto"
+                    :class="[
+                      s.schedule_totalpay > 0
+                        ? (Number(s.schedule_totalpay) === Number(s.schedule_paidcash)
+                          ? 'bg-red-600 text-white'
+                          : 'bg-yellow-800 text-white')
+                        : '',
+                      isScheduleActionDisabled(s, i) ? 'opacity-50 cursor-not-allowed' : ''
+                    ]"
+                    :disabled="isScheduleActionDisabled(s, i)"
+                  >
+                    {{ formatNumber(s.schedule_totalpreless) }}
+                  </button>
+                </td>
 
-              <!-- STATUS -->
-              <td class="px-3 py-2">
-                <span
-                  :class="['px-2 py-1 rounded text-xs', getStatusClass(s)]">
-                  {{ getStatus(s) }}
-                </span>
-              </td>
+                <td class="px-3 py-2 text-red-500">{{ formatNumber(s.schedule_lessmoney) }}</td>
+                <td class="px-3 py-2 text-red-500">{{ s.invoice }}</td>
+                <td class="px-3 py-2 text-red-500">{{ s.schedule_note }}</td>
 
-            </tr>
+                <td class="px-3 py-2">
+                  <span :class="['px-2 py-1 rounded text-xs', getStatusClass(s)]">
+                    {{ getStatus(s) }}
+                  </span>
+                </td>
+              </tr>
 
-            <!-- EMPTY -->
-            <tr v-if="schedules.length === 0">
-              <td colspan="8" class="text-center py-8 text-gray-400">
-                No payments found.
-              </td>
-            </tr>
+              <!-- EMPTY -->
+              <tr v-if="schedules.length === 0">
+                <td colspan="18" class="text-center py-8 text-gray-400">
+                  No payments found.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-          </tbody>
-        </table>
-
-      </div>
+      <!-- </div> -->
 
       <!-- ================= PAGINATION ================= -->
       <div v-if="schedules.length > 0" class="flex justify-between items-center mt-4">
